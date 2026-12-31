@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Should I Boost? · 投放算账小工具 · Xinnan Li</title>
+  <title>Should I Boost? · 投放预算与两期复盘 · Xinnan Li</title>
   <link rel="icon" href="assets/xl.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/screen.css">
   <script src="src/math.js" defer></script>
@@ -19,71 +19,95 @@
 <main class="wrap" id="start">
   <section class="hero" aria-labelledby="headline">
     <div>
-      <div class="wordmark" lang="en">Should I Boost?<span>_</span> <small>社区版</small></div>
+      <div class="wordmark" lang="en">Should I Boost?<span>_</span> <small>社区版 1.1</small></div>
       <h1 id="headline">投手说，<br><em>该加钱了？</em></h1>
       <p>贴上投手原话，算算账，看看怎么回。</p>
     </div>
     <img class="arrow" src="assets/boost.webp" alt="" width="1380" height="979">
   </section>
   <noscript>请完整解压社区版，用支持 JavaScript 的浏览器打开 index.html。</noscript>
-  <div class="chooser" role="group" aria-label="切换计算方式">
-    <button type="button" aria-pressed="true" aria-controls="budget" id="budgetBtn">预算会多花多少？</button>
-    <button type="button" aria-pressed="false" aria-controls="cost" id="costBtn">一位客户花多少钱？</button>
+  <div class="tools">
+    <div class="chooser" role="group" aria-label="选择要核对的问题">
+      <button type="button" aria-pressed="true" aria-controls="budget" id="budgetBtn">核对预算</button>
+      <button type="button" aria-pressed="false" aria-controls="cost" id="costBtn">客户成本</button>
+      <button type="button" aria-pressed="false" aria-controls="funnel" id="funnelBtn">公域漏斗</button>
+      <button type="button" aria-pressed="false" aria-controls="review" id="reviewBtn">两期复盘</button>
+    </div>
+    <span class="safety">本机计算 · 数据不上传 · 刷新清空</span>
   </div>
-  <section id="budget" aria-label="预算对照" class="sheet">
-    <div class="inputs">
-      <div class="row"><h2><label for="quote">投手怎么说的？</label></h2><button type="button" class="link" id="demo">填入示例</button></div>
-      <textarea id="quote" rows="2" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="quoteHint" placeholder="现在每天 300 元，每天加到 500 元，先跑 3 天。"></textarea>
-      <div class="row action"><span id="quoteHint" role="status">只贴预算这句，隐去姓名和账号。</span><button id="extract" class="accent" type="button">提取数字</button></div>
+  <div class="sheet">
+    <section id="budget" aria-label="预算对照" class="inputs">
+      <div class="row head"><h2><label for="quote">投手怎么说的？</label></h2><div class="actions"><button type="button" class="link" data-example="budget">看示例</button><button type="button" class="link quiet" data-clear="budget">清空</button></div></div>
+      <textarea id="quote" rows="2" autocomplete="off" spellcheck="false" aria-describedby="quoteHint" placeholder="例如「这周末试三天，每天加 500，可以吗？」"></textarea>
+      <div class="row action"><span id="quoteHint" role="status">只贴一句，隐去姓名和账号。</span><button id="extract" class="accent" type="button">提取数字</button></div>
       <hr>
-      <div class="row"><h2>也可以直接填数字</h2><button type="button" class="link" id="clearBudget">清空</button></div>
+      <h3 id="manual">也可以直接填数字</h3>
       <div class="fields">
-        <label>原日预算<span><input id="current" type="text" inputmode="decimal" autocomplete="off" maxlength="11" value="300">元</span></label>
-        <label>提到的金额<span><input id="proposal" type="text" inputmode="decimal" autocomplete="off" maxlength="11" value="500">元</span></label>
-        <label>试投天数<span><input id="duration" type="text" inputmode="numeric" autocomplete="off" maxlength="3" value="3">天</span></label>
+        <label>原日预算<span><input id="current" type="text" inputmode="decimal" autocomplete="off">元</span></label>
+        <label>提到的金额<span><input id="proposal" type="text" inputmode="decimal" autocomplete="off">元</span></label>
+        <label>试投天数<span><input id="duration" type="text" inputmode="numeric" autocomplete="off">天</span></label>
       </div>
-      <p class="hint">两种说法都算，方便你核对。预算是上限，实际花费看账单。</p>
-    </div>
-    <div class="results" aria-live="polite" aria-atomic="true">
-      <p class="empty" id="budgetError" hidden></p>
-      <div id="budgetResults">
-        <div class="eyebrow" id="diffLabel"></div>
-        <strong class="amount" id="diff"></strong>
-        <div class="tracks">
-          <div class="track" id="target"><div class="row"><b id="targetName"></b><b id="targetTotal"></b></div><div class="rail"><i id="targetBar"></i></div><small id="targetDetail"></small></div>
-          <div class="track" id="extra"><div class="row"><b id="extraName"></b><b id="extraTotal"></b></div><div class="rail"><i id="extraBar"></i></div><small id="extraDetail"></small></div>
-        </div>
-        <p class="baseline" id="baseline"></p>
-      </div>
-    </div>
-  </section>
-  <section id="cost" aria-label="客户成本计算" class="sheet" hidden>
-    <div class="inputs">
-      <div class="row"><h2>同一批人，同一笔钱</h2><button class="link" id="costDemo" type="button">填入示例</button></div>
-      <p class="hint">只填扣掉退款后的实际广告花费。留过两次电话的同一个人，只算一次。</p>
+      <p class="hint">按同一笔日预算算两种说法。实际花费看账单。</p>
+    </section>
+    <section id="cost" aria-label="客户成本" class="inputs" hidden>
+      <div class="row head"><h2>一个合适的客户，花了多少？</h2><div class="actions"><button type="button" class="link" data-example="cost">看示例</button><button type="button" class="link quiet" data-clear="cost">清空</button></div></div>
+      <p class="hint">用同一批留过联系方式的人算。合适指符合你和销售事先约定的条件，比如在服务区域内、有明确需求。</p>
       <div class="fields vertical">
-        <label>实际广告费<span><input id="spent" type="text" inputmode="decimal" autocomplete="off" maxlength="11" value="4500">元</span></label>
-        <label>去重留资人数<span><input id="contacts" type="text" inputmode="numeric" autocomplete="off" maxlength="8" value="30">人</span></label>
-        <label>确认合适的人数<small>（可选）</small><span><input id="suitable" type="text" inputmode="numeric" autocomplete="off" maxlength="8" value="9" placeholder="未知留空">人</span></label>
+        <label>实际广告费<span><input id="spent" type="text" inputmode="decimal" autocomplete="off">元</span></label>
+        <label>去重留资人数<span><input id="contacts" type="text" inputmode="numeric" autocomplete="off">人</span></label>
+        <label>已确认合适<span><input id="suitable" type="text" inputmode="numeric" autocomplete="off" placeholder="未知留空">人</span></label>
+        <label>还没确认<span><input id="pending" type="text" inputmode="numeric" autocomplete="off" placeholder="未知留空">人</span></label>
       </div>
-      <button type="button" class="link" id="clearCost">清空数字</button>
-    </div>
-    <div class="results" aria-live="polite" aria-atomic="true">
-      <p class="empty" id="costError" hidden></p>
-      <div id="costResults">
-        <div class="eyebrow">拿到一位客户的联系方式</div>
-        <strong class="amount" id="cpl"></strong><p class="equation" id="cplNote"></p>
-        <hr><div class="eyebrow">找到一位确认合适的客户</div>
-        <strong class="amount" id="cpq"></strong><p class="equation" id="cpqNote"></p>
-        <p class="baseline">合适不代表已经成交。请和销售约定同一套筛选标准。</p>
+      <p class="hint">最后两项都包含在留资里。跟完了就把「还没确认」填 0。</p>
+      <button id="useBatch" class="link" type="button" hidden>用这批数据做本期复盘 →</button>
+    </section>
+    <section id="funnel" aria-label="公域漏斗" class="inputs" hidden>
+      <div class="row head"><h2>私信里，哪一步少了人？</h2><div class="actions"><button type="button" class="link" data-example="funnel">看示例</button><button type="button" class="link quiet" data-clear="funnel">清空</button></div></div>
+      <p class="hint">用同一时段、同一路径的去重人数。每一步都只数上一步里继续往下走的人。</p>
+      <details id="moreStages"><summary>再看笔记曝光和点击（选填）</summary>
+        <p class="hint">只有次数就跳过。确认能按人追踪这条路径，再把两格填全。</p>
+        <div class="fields vertical">
+          <label>看到笔记<span><input id="seen" type="text" inputmode="numeric" autocomplete="off">人</span></label>
+          <label>点击笔记<span><input id="clicked" type="text" inputmode="numeric" autocomplete="off">人</span></label>
+        </div>
+      </details>
+      <div class="fields vertical">
+        <label>打开私信<span><input id="opened" type="text" inputmode="numeric" autocomplete="off">人</span></label>
+        <label>开口咨询<span><input id="spoken" type="text" inputmode="numeric" autocomplete="off">人</span></label>
+        <label>留下联系方式<span><input id="left" type="text" inputmode="numeric" autocomplete="off">人</span></label>
       </div>
-    </div>
-  </section>
+      <p class="hint">只打开窗口没发消息，算「打开」，不算「开口」。</p>
+    </section>
+    <section id="review" aria-label="两期复盘" class="inputs" hidden>
+      <div class="row head"><h2>留资便宜了，客户呢？</h2><div class="actions"><button type="button" class="link" data-example="review">看示例</button><button type="button" class="link quiet" data-clear="review">清空</button></div></div>
+      <p class="hint">同一条计划，比较前后两批人。合适和待确认的人都算在留资里。未知留空，跟完了把「还没确认」填 0。</p>
+      <div class="periods">
+        <div class="duo labels" aria-hidden="true"><span>每人只算一次</span><b>上期</b><b>本期</b></div>
+        <div class="duo"><span>实际广告费 · 元</span><label><span class="sr">上期实际广告费（元）</span><input id="prevSpend" type="text" inputmode="decimal" autocomplete="off" placeholder="必填"></label><label><span class="sr">本期实际广告费（元）</span><input id="nowSpend" type="text" inputmode="decimal" autocomplete="off" placeholder="必填"></label></div>
+        <div class="duo"><span>留资人数</span><label><span class="sr">上期留资人数（人）</span><input id="prevCount" type="text" inputmode="numeric" autocomplete="off" placeholder="必填"></label><label><span class="sr">本期留资人数（人）</span><input id="nowCount" type="text" inputmode="numeric" autocomplete="off" placeholder="必填"></label></div>
+        <div class="duo"><span>已确认合适</span><label><span class="sr">上期已确认合适（人）</span><input id="prevFit" type="text" inputmode="numeric" autocomplete="off" placeholder="可留空"></label><label><span class="sr">本期已确认合适（人）</span><input id="nowFit" type="text" inputmode="numeric" autocomplete="off" placeholder="可留空"></label></div>
+        <div class="duo"><span>还没确认</span><label><span class="sr">上期还没确认（人）</span><input id="prevWait" type="text" inputmode="numeric" autocomplete="off" placeholder="可留空"></label><label><span class="sr">本期还没确认（人）</span><input id="nowWait" type="text" inputmode="numeric" autocomplete="off" placeholder="可留空"></label></div>
+      </div>
+      <label class="check"><input id="aligned" type="checkbox" autocomplete="off"><span>两期统计天数、跟进时长、去重方式和筛选标准一致</span></label>
+    </section>
+    <section id="sample" aria-label="独立模拟案例" class="inputs" hidden>
+      <div class="row"><strong class="eyebrow" id="sampleKind"></strong><button type="button" id="back" class="link">返回填写 ↗</button></div>
+      <h2 id="sampleTitle"></h2><p class="hint" id="sampleIntro"></p>
+      <dl id="sampleFacts"></dl>
+      <p class="hint">模拟数字只供演示，不会带入你的输入框。</p>
+    </section>
+    <section class="results" aria-label="计算结果" aria-live="polite" aria-atomic="true">
+      <div>
+        <div id="state"></div>
+        <div id="output"></div>
+      </div>
+    </section>
+  </div>
   <section class="reply" aria-labelledby="replyTitle" hidden>
-    <div><h2 id="replyTitle">可以这样问</h2><p id="replyText" tabindex="-1"></p></div>
+    <div><h2 id="replyTitle"></h2><p id="replyText" tabindex="-1"></p></div>
     <button type="button" id="copy" class="accent">复制这句话</button><span role="status" id="copyStatus"></span>
   </section>
-  <p class="privacy">仅在本机计算 · 不接广告账户 · 不发送消息 · 刷新恢复示例</p>
+  <div class="under"><p>不接广告账户，不会代发消息或调整预算。刷新前请复制要保留的结果。</p><a class="link" href="#pro">要对比多条计划？看专业版预览 ↓</a></div>
   <section class="lower" id="fieldguide" aria-labelledby="fieldTitle">
     <div class="eyebrow">01　/　复盘清单</div><h2 id="fieldTitle">加预算之前，先对三件事</h2>
     <details><summary>投手说的金额是总额还是增量？</summary><p>请对方写清每天的总预算、跑几天、合计上限和复看日期。只讨论方案时，说明还没同意调整。</p></details>
@@ -92,13 +116,17 @@
   </section>
   <section class="lower" id="pro" aria-labelledby="proTitle">
     <div class="eyebrow">02　/　专业版预览 · 模拟数据</div>
-    <h2 id="proTitle">两条计划各花 3,000 元，钱给谁？</h2>
-    <p>一边拿到的电话多，另一边合适的客户多。如果还有人没接电话，判断会变吗？</p>
+    <h2 id="proTitle">各花 3,000 元，<span>下周给谁加？</span></h2>
+    <p>A 拿到 30 个电话，B 只有 20 个。销售说 B 的客户更合适，但 A 还有 5 人没联系上。这 5 人里，有几人符合条件就能改变排名？</p>
     <div class="previews">
       <a href="assets/pro-cost.png"><img loading="lazy" src="assets/pro-cost.png" width="1440" height="700" alt="计划 A 每位合适客户 500 元，计划 B 每位 375 元。点击放大"></a>
       <a href="assets/pro-follow-up.png"><img loading="lazy" src="assets/pro-follow-up.png" width="1440" height="788" alt="A 再确认 2 人时持平，3 人时约 333 元。点击放大"></a>
     </div>
-    <p>只需写一句你想解决的投放问题。请勿附上客户名单、账号、截图或原始报表。</p>
+    <h3>先追这 5 通电话，再看成交。</h3>
+    <p>A 再确认 2 人合适就追平，3 人就更便宜。分预算前还得查清两组各成交几单、每单能留下多少钱。</p>
+    <p>社区版能复盘一条计划的前后两期。如果你每周要给几条计划分预算，想对照花费、销售跟进和成交，可以申请专业版试用。这里只展示模拟结果。</p>
+    <p class="exampleMail">「我做家装，三条计划都在获客。拿电话最便宜的那条，到店的人却最少。下周该先看哪条？」</p>
+    <p>写一句你的行业和难题就行。请勿附客户名单、账号、截图或原始报表。</p>
     <a class="accent" href="mailto:enanlee@icloud.com?subject=Should%20I%20Boost%20%7C%20%E4%B8%93%E4%B8%9A%E7%89%88%E8%AF%95%E7%94%A8">给 Xinnan Li 发邮件申请试用 ↗</a>
     <p class="hint">也可直接写信至 enanlee@icloud.com</p>
   </section>
